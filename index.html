@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>密碼挑戰</title>
+</head>
+<body style="background-color: #fff5f7;">
+
+    <script>
+        // --- 設定區 ---
+        const CORRECT_BIRTHDAY = "770521"; // 正確答案
+        const SECRET_PASSWORD = "這是你的秘密密碼：LOVE888"; // 最終顯示的訊息
+        // --------------
+
+        function startQuiz() {
+            // 第一步
+            alert("嘿嘿，想要密碼對不對");
+
+            // 第二步：加入範例 771023
+            let birthday = prompt("請先輸入沛沂的生日年月日\n(範例：771023)");
+
+            if (birthday === CORRECT_BIRTHDAY) {
+                // 第三步：徐懷鈺問題
+                let song = prompt("嘿嘿成功一半了，接著輸入徐懷鈺最新單曲是什麼？\n\n選擇題\nA: 幸運\nB: 幸好\nC: 幸福\nD: 信任");
+
+                // 檢查答案 (判斷輸入 B 或 幸好)
+                if (song && (song.toUpperCase() === "B" || song === "幸好")) {
+                    alert("全部答對了！恭喜！\n" + SECRET_PASSWORD);
+                } else {
+                    alert("哎呀，徐懷鈺這題答錯了！答案是 B 喔。");
+                }
+            } else if (birthday !== null) {
+                alert("生日不對喔！嘿嘿，密碼沒那麼好拿。");
+            }
+        }
+
+        // 網頁載入後執行
+        window.onload = startQuiz;
+    </script>
+
+    <div style="text-align: center; margin-top: 100px; font-family: 'Microsoft JhengHei', sans-serif;">
+        <h1 style="color: #d63384;">🔒 密碼存取檢查</h1>
+        <p>請依照彈窗指示完成挑戰以獲取資訊。</p>
+        <button onclick="startQuiz()" style="padding: 10px 20px; cursor: pointer;">重新開始挑戰</button>
+    </div>
+
+</body>
+</html>
