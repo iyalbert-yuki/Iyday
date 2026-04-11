@@ -4,57 +4,50 @@
     <meta charset="UTF-8">
     <title>密碼挑戰</title>
 </head>
-<body style="background-color: #f0f2f5;">
+<body style="background-color: #f9f9f9;">
 
     <script>
         // --- 設定區 ---
-        const CORRECT_BIRTHDAY = "770521"; // 第一關答案
-        const FINAL_PASSWORD = "最終密碼是：Zxcv0282"; // 最終獎勵
+        const CORRECT_BIRTHDAY = "400110"; // 二阿瘦身分證上的生日
+        const SECRET_MESSAGE = "恭喜通關！這是你要的密碼：[在此輸入你的密碼]"; 
         // --------------
 
         function startQuiz() {
-            // 第一關：開場
+            // 彈出第一關
             alert("嘿嘿，想要密碼對不對");
 
-            // 第二關：輸入生日
-            let birthday = prompt("請先輸入沛沂的生日年月日\n(範例：771023)");
+            // 提示輸入二阿瘦的生日，並附上範例
+            let birthday = prompt("請先輸入二阿瘦身分證上的生日\n(範例：771023)");
 
             if (birthday === CORRECT_BIRTHDAY) {
-                
-                // 第三關：徐懷鈺新歌
+                // 生日答對後
                 alert("嘿嘿成功一半了");
+                
+                // 進入徐懷鈺挑戰
                 let song = prompt("接著輸入徐懷鈺最新單曲是什麼？\n\n選擇題\nA: 幸運\nB: 幸好\nC: 幸福\nD: 信任");
 
-                // 檢查新歌答案 (正確答案是 B)
+                // 檢查徐懷鈺這題的答案
                 if (song && (song.toUpperCase() === "B" || song === "幸好")) {
-                    
-                    // 第四關：徐懷鈺星座 (十二星座選擇)
-                    let zodiac = prompt("最後一關！徐懷鈺是什麼星座？\n\n請輸入正確名稱：\n牡羊座、金牛座、雙子座、巨蟹座\n獅子座、處女座、天秤座、天蠍座\n射手座、摩羯座、水瓶座、雙魚座");
-
-                    // 檢查星座答案 (徐懷鈺 3/3 生日，答案是雙魚座)
-                    if (zodiac === "雙魚座") {
-                        alert("恭喜全部通過！\n" + FINAL_PASSWORD);
-                    } else {
-                        alert("星座錯囉！提示：她是 3 月份的壽星。");
-                    }
-
+                    alert(SECRET_MESSAGE);
                 } else {
-                    alert("單曲答錯了！嘿嘿，再去查清楚再來吧。");
+                    // 答錯不給答案
+                    alert("答錯了！嘿嘿，再去查清楚再來吧。");
                 }
 
             } else if (birthday !== null) {
+                // 生日輸錯
                 alert("生日不對喔！嘿嘿，密碼沒那麼好拿。");
             }
         }
 
-        // 頁面載入後自動開始
+        // 進入網頁自動執行
         window.onload = startQuiz;
     </script>
 
     <div style="text-align: center; margin-top: 100px; font-family: 'Microsoft JhengHei', sans-serif;">
-        <h1 style="color: #1a73e8;">🔒 最終密碼挑戰</h1>
-        <p>必須連續答對三題才能獲得密碼。</p>
-        <button onclick="startQuiz()" style="padding: 12px 24px; font-size: 16px; cursor: pointer; border-radius: 8px; border: 1px solid #ccc; background-color: #fff;">重新開始挑戰</button>
+        <h1 style="color: #333;">🔒 網頁存取挑戰</h1>
+        <p>請完成彈窗中的問題以取得資訊。</p>
+        <button onclick="startQuiz()" style="padding: 10px 20px; cursor: pointer; border-radius: 5px; border: 1px solid #ccc;">重新開始挑戰</button>
     </div>
 
 </body>
