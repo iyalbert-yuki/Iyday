@@ -2,53 +2,121 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>密碼挑戰</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最終密碼挑戰</title>
+    <style>
+        body { background-color: #f4f4f4; text-align: center; font-family: sans-serif; padding-top: 100px; }
+        
+        /* 影片覆蓋層 */
+        #video-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: black;
+            z-index: 10000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        video { width: 90%; max-width: 800px; border-radius: 10px; }
+
+        #timer-text { color: white; margin-top: 20px; font-size: 20px; }
+
+        #close-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            display: none; /* 初始隱藏 */
+            background-color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+    </style>
 </head>
-<body style="background-color: #f9f9f9;">
+<body>
+
+    <h1 style="color: #2c3e50;">🔒 最終密碼挑戰</h1>
+    <p>完成挑戰即可獲得密碼。</p>
+    <button onclick="startQuiz()" style="padding: 15px 30px; font-size: 18px; background-color: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">開始挑戰</button>
+
+    <div id="video-overlay">
+        <video id="myVideo" playsinline>
+            <source src="Yuki.MOV" type="video/quicktime">
+            你的瀏覽器不支援影片播放。
+        </video>
+        <div id="timer-text">請觀賞影片 <span id="seconds">10</span> 秒後再繼續...</div>
+        <button id="close-btn" onclick="closeVideo()">我知錯了，重新挑戰</button>
+    </div>
 
     <script>
-        // --- 設定區 ---
-        const CORRECT_BIRTHDAY = "400110"; // 二阿瘦身分證上的生日
-        const SECRET_MESSAGE = "恭喜通關！這是你要的密碼：[在此輸入你的密碼]"; 
-        // --------------
+        const CORRECT_BIRTHDAY = "400110"; 
+        let countdown;
 
         function startQuiz() {
-            // 彈出第一關
             alert("嘿嘿，想要密碼對不對");
 
-            // 提示輸入二阿瘦的生日，並附上範例
             let birthday = prompt("請先輸入二阿瘦身分證上的生日\n(範例：771023)");
 
+            if (birthday === null) return;
+
             if (birthday === CORRECT_BIRTHDAY) {
-                // 生日答對後
                 alert("嘿嘿成功一半了");
-                
-                // 進入徐懷鈺挑戰
-                let song = prompt("接著輸入徐懷鈺最新單曲是什麼？\n\n選擇題\nA: 幸運\nB: 幸好\nC: 幸福\nD: 信任");
-
-                // 檢查徐懷鈺這題的答案
-                if (song && (song.toUpperCase() === "B" || song === "幸好")) {
-                    alert(SECRET_MESSAGE);
-                } else {
-                    // 答錯不給答案
-                    alert("答錯了！嘿嘿，再去查清楚再來吧。");
-                }
-
-            } else if (birthday !== null) {
-                // 生日輸錯
-                alert("生日不對喔！嘿嘿，密碼沒那麼好拿。");
+                askSecondQuestion();
+            } else {
+                // --- 答錯了，啟動影片處罰 ---
+                startPunishment();
             }
         }
 
-        // 進入網頁自動執行
-        window.onload = startQuiz;
+        function startPunishment() {
+            const overlay = document.getElementById('video-overlay');
+            const video = document.getElementById('myVideo');
+            const secondsSpan = document.getElementById('seconds');
+            const closeBtn = document.getElementById('close-btn');
+            
+            overlay.style.display = 'flex';
+            video.currentTime = 0;
+            video.play();
+
+            let timeLeft = 10;
+            secondsSpan.innerText = timeLeft;
+            closeBtn.style.display = 'none'; // 隱藏按鈕
+
+            clearInterval(countdown);
+            countdown = setInterval(() => {
+                timeLeft--;
+                secondsSpan.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    document.getElementById('timer-text').innerText = "懲罰結束，可以離開了。";
+                    closeBtn.style.display = 'block'; // 顯示按鈕
+                }
+            }, 1000);
+        }
+
+        function closeVideo() {
+            const overlay = document.getElementById('video-overlay');
+            const video = document.getElementById('myVideo');
+            video.pause();
+            overlay.style.display = 'none';
+            // 回到原本標題
+            document.getElementById('timer-text').innerHTML = '請觀賞影片 <span id="seconds">10</span> 秒後再繼續...';
+        }
+
+        function askSecondQuestion() {
+            let song = prompt("接著輸入徐懷鈺最新單曲是什麼？\n\n選擇題\nA: 幸運\nB: 幸好\nC: 幸福\nD: 信任");
+
+            if (song && (song.toUpperCase() === "B" || song === "幸好")) {
+                alert("全部答對了！恭喜！\n這是你的獎勵內容：[在此輸入內容]");
+            } else if (song !== null) {
+                alert("答錯了！嘿嘿，再去查清楚再來吧。");
+            }
+        }
     </script>
-
-    <div style="text-align: center; margin-top: 100px; font-family: 'Microsoft JhengHei', sans-serif;">
-        <h1 style="color: #333;">🔒 網頁存取挑戰</h1>
-        <p>請完成彈窗中的問題以取得資訊。</p>
-        <button onclick="startQuiz()" style="padding: 10px 20px; cursor: pointer; border-radius: 5px; border: 1px solid #ccc;">重新開始挑戰</button>
-    </div>
-
 </body>
 </html>
