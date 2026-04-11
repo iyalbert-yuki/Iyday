@@ -5,16 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>最終密碼挑戰</title>
     <style>
-        body { background-color: #f4f4f4; text-align: center; font-family: sans-serif; padding-top: 100px; }
+        body { background-color: #f4f4f4; text-align: center; font-family: 'Microsoft JhengHei', sans-serif; padding-top: 100px; }
         
         /* 影片覆蓋層 */
         #video-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             background-color: black;
             z-index: 10000;
             flex-direction: column;
@@ -22,100 +19,111 @@
             align-items: center;
         }
 
-        video { width: 90%; max-width: 800px; border-radius: 10px; }
+        video { width: 90%; max-width: 800px; border-radius: 10px; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
 
-        #timer-text { color: white; margin-top: 20px; font-size: 20px; }
+        #timer-text { color: white; margin-top: 20px; font-size: 20px; letter-spacing: 1px; }
 
         #close-btn {
             margin-top: 20px;
-            padding: 10px 20px;
+            padding: 12px 30px;
             display: none;
-            background-color: #fff;
+            background-color: #27ae60;
+            color: white;
             border: none;
             border-radius: 5px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
         }
+        #close-btn:hover { background-color: #2ecc71; }
     </style>
 </head>
 <body>
 
     <h1 style="color: #2c3e50;">🔒 最終密碼挑戰</h1>
-    <p>完成兩道難題即可獲得秘密訊息。</p>
-    <button onclick="startQuiz()" style="padding: 15px 30px; font-size: 18px; background-color: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">開始挑戰</button>
+    <p style="color: #34495e;">請完成所有關卡以獲取終極資訊。</p>
+    <button onclick="startQuiz()" style="padding: 15px 40px; font-size: 18px; background-color: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 4px #c0392b;">點此開始挑戰</button>
 
     <div id="video-overlay">
         <video id="myVideo" playsinline>
             <source id="videoSource" src="" type="video/quicktime">
-            你的瀏覽器不支援影片播放。
         </video>
-        <div id="timer-text">請觀賞處罰影片 <span id="seconds">10</span> 秒...</div>
-        <button id="close-btn" onclick="closeVideo()">我知錯了，重新挑戰</button>
+        <div id="timer-text">請觀賞影片...</div>
+        <button id="close-btn" onclick="closeVideo()">[ 點此領取正確答案 ]</button>
     </div>
 
     <script>
         const CORRECT_BIRTHDAY = "400110"; 
+        const FINAL_PASSWORD = "★ 挑戰成功！你的密碼是：Zxcv0282 ★"; 
         let countdown;
+        let isSuccessMode = false;
 
         function startQuiz() {
             alert("嘿嘿，想要密碼對不對");
-
             let birthday = prompt("請先輸入二阿瘦身分證上的生日\n(範例：771023)");
-
             if (birthday === null) return;
 
             if (birthday === CORRECT_BIRTHDAY) {
                 alert("嘿嘿成功一半了");
                 askSecondQuestion();
             } else {
-                // 第一題錯：看 Yuki.MOV
-                startPunishment("Yuki.MOV");
+                startPunishment("Yuki.MOV", 10, false); 
             }
         }
 
         function askSecondQuestion() {
             let song = prompt("接著輸入徐懷鈺最新單曲是什麼？\n\n選擇題\nA: 幸運\nB: 幸好\nC: 幸福\nD: 信任");
-
             if (song && (song.toUpperCase() === "B" || song === "幸好")) {
-                alert("全部答對了！恭喜！\n這是你的獎勵內容：[在此輸入內容]");
+                // 全部答對
+                startPunishment("Haha.MOV", 0, true); 
             } else if (song !== null) {
-                // 第二題錯：看 Yuki2.MOV
-                startPunishment("Yuki2.MOV");
+                startPunishment("Yuki2.MOV", 10, false); 
             }
         }
 
-        function startPunishment(videoFile) {
+        function startPunishment(videoFile, seconds, isSuccess) {
             const overlay = document.getElementById('video-overlay');
             const video = document.getElementById('myVideo');
             const source = document.getElementById('videoSource');
-            const secondsSpan = document.getElementById('seconds');
+            const timerText = document.getElementById('timer-text');
             const closeBtn = document.getElementById('close-btn');
             
-            // 切換影片檔案
+            isSuccessMode = isSuccess;
             source.src = videoFile;
-            video.load(); // 重新載入新檔案
-            
+            video.load();
             overlay.style.display = 'flex';
-            video.currentTime = 0;
-            
-            // 處理自動播放 (手機端可能需要使用者點擊才能有聲音)
-            video.play().catch(e => console.log("自動播放被攔截，需手動點擊"));
-
-            let timeLeft = 10;
-            secondsSpan.innerText = timeLeft;
             closeBtn.style.display = 'none';
-            document.getElementById('timer-text').innerHTML = '請觀賞處罰影片 <span id="seconds">' + timeLeft + '</span> 秒...';
 
-            clearInterval(countdown);
-            countdown = setInterval(() => {
-                timeLeft--;
-                document.getElementById('seconds').innerText = timeLeft;
-                if (timeLeft <= 0) {
-                    clearInterval(countdown);
-                    document.getElementById('timer-text').innerText = "處罰結束，請反省後重新挑戰。";
+            video.play().catch(e => {
+                timerText.innerText = "請點擊影片畫面開始觀賞...";
+            });
+
+            if (isSuccess) {
+                timerText.innerText = "恭喜全對！請觀賞完慶祝影片後領取密碼...";
+                video.onended = function() {
+                    timerText.innerText = "影片播放完畢，恭喜你！";
+                    closeBtn.innerText = "[ 領取最終密碼 ]";
                     closeBtn.style.display = 'block';
-                }
-            }, 1000);
+                };
+            } else {
+                let timeLeft = seconds;
+                timerText.innerHTML = '答錯處罰！請觀賞影片 <span id="seconds">' + timeLeft + '</span> 秒...';
+                video.onended = null;
+
+                clearInterval(countdown);
+                countdown = setInterval(() => {
+                    timeLeft--;
+                    const secElem = document.getElementById('seconds');
+                    if(secElem) secElem.innerText = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(countdown);
+                        timerText.innerText = "處罰結束，請反省後重新開始。";
+                        closeBtn.innerText = "重新挑戰";
+                        closeBtn.style.display = 'block';
+                    }
+                }, 1000);
+            }
         }
 
         function closeVideo() {
@@ -123,6 +131,10 @@
             const video = document.getElementById('myVideo');
             video.pause();
             overlay.style.display = 'none';
+            
+            if (isSuccessMode) {
+                alert(FINAL_PASSWORD); 
+            }
         }
     </script>
 </body>
